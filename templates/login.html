@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Login - PetAdopt{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-wrapper" style="max-width: 480px;">
+        <h1 class="form-title"><i class="fa-solid fa-right-to-bracket" style="color: var(--color-primary);"></i> Welcome Back</h1>
+        <p style="text-align: center; color: var(--color-text-muted); margin-bottom: 2rem;">Sign in to manage your listings and contact pet owners.</p>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="alert alert-error" style="padding: 0.75rem 1rem; font-size: 0.9rem;">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-group-field">
+                <label for="id_username" class="form-label-field">Username</label>
+                <input type="text" name="username" id="id_username" class="form-control-field" required placeholder="Enter username">
+                {% if form.username.errors %}<div class="form-error">{{ form.username.errors }}</div>{% endif %}
+            </div>
+
+            <div class="form-group-field">
+                <label for="id_password" class="form-label-field">Password</label>
+                <input type="password" name="password" id="id_password" class="form-control-field" required placeholder="Enter password">
+                {% if form.password.errors %}<div class="form-error">{{ form.password.errors }}</div>{% endif %}
+            </div>
+
+            <!-- Login button -->
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                Sign In
+            </button>
+            
+            <!-- Redirect link if query params include next -->
+            {% if request.GET.next %}
+                <input type="hidden" name="next" value="{{ request.GET.next }}">
+            {% endif %}
+        </form>
+        
+        <div style="text-align: center; margin-top: 2rem; border-top: 1px solid var(--color-border); padding-top: 1.5rem; font-size: 0.9rem; color: var(--color-text-muted);">
+            Don't have an account? <a href="{% url 'register' %}" style="color: var(--color-primary); font-weight: bold;">Sign Up Now</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile - PetAdopt{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Profile Summary Card -->
+    <div class="profile-header-card">
+        <div class="profile-intro">
+            {% if request.user.profile.avatar %}
+                <img src="{{ request.user.profile.avatar.url }}" alt="{{ request.user.username }}" class="profile-main-avatar">
+            {% else %}
+                <div class="profile-main-avatar" style="background-color: var(--color-secondary-light); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 3rem; color: var(--color-secondary);">
+                    {{ request.user.username|slice:":1"|upper }}
+                </div>
+            {% endif %}
+            
+            <div class="profile-meta-info">
+                <h2>{{ request.user.first_name }} {{ request.user.last_name }}</h2>
+                <p><i class="fa-solid fa-envelope"></i> {{ request.user.email }}</p>
+                {% if request.user.profile.phone %}
+                    <p><i class="fa-solid fa-phone"></i> {{ request.user.profile.phone }}</p>
+                {% endif %}
+                {% if request.user.profile.city %}
+                    <p><i class="fa-solid fa-location-dot"></i> {{ request.user.profile.city }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div>
+            {% if request.user.profile.is_verified %}
+                <div style="background-color: #E8F8F5; color: #117864; padding: 0.75rem 1.5rem; border-radius: var(--radius-md); font-weight: 700; border: 1px solid var(--color-success); display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fa-solid fa-circle-check" style="font-size: 1.25rem;"></i> Verified Owner Account
+                </div>
+            {% else %}
+                <!-- Verification Button -->
+                <form action="{% url 'verify_owner' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary">
+                        <i class="fa-solid fa-shield-halved"></i> Verify Account Info
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Tabs Header -->
+    <div class="tabs-container">
+        <button class="tab-btn active" onclick="switchTab(event, 'listings-tab')">
+            <i class="fa-solid fa-paw"></i> My Listings ({{ my_listings.count }})
+        </button>
+        <button class="tab-btn" onclick="switchTab(event, 'inquiries-tab')">
+            <i class="fa-solid fa-envelope-open-text"></i> My Inquiries ({{ my_inquiries.count }})
+        </button>
+        <button class="tab-btn" onclick="switchTab(event, 'edit-profile-tab')">
+            <i class="fa-solid fa-user-gear"></i> Account Settings
+        </button>
+    </div>
+
+    <!-- Listings Tab -->
+    <div id="listings-tab" class="tab-content active">
+        {% if my_listings %}
+            <div class="pets-grid">
+                {% for pet in my_listings %}
+                    <div class="pet-card">
+                        <div class="pet-card-media">
+                            {% if pet.featured_image %}
+                                <img src="{{ pet.featured_image.url }}" alt="{{ pet.name }}" class="pet-card-image">
+                            {% endif %}
+                            <div class="pet-card-badges">
+                                <span class="badge badge-{{ pet.pet_type|lower }}">{{ pet.pet_type }}</span>
+                            </div>
+                            <div class="pet-card-badge-right">
+                                <span class="badge {% if pet.status == 'Available' %}badge-available{% elif pet.status == 'Under Review' %}badge-review{% else %}badge-adopted{% endif %}">
+                                    {{ pet.status }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="pet-card-content">
+                            <div class="pet-card-header">
+                                <h3 class="pet-card-title">{{ pet.name }}</h3>
+                                <span class="pet-card-gender">{{ pet.gender }}</span>
+                            </div>
+                            <div class="pet-card-breed">{{ pet.breed }}</div>
+                            <div style="font-size: 0.85rem; color: var(--color-text-muted);">
+                                <i class="fa-solid fa-location-dot"></i> {{ pet.location }}
+                            </div>
+                            <div style="display: flex; gap: 0.5rem; margin-top: 1.5rem;">
+                                <a href="{% url 'pet_detail' pet.pk %}" class="btn btn-outline btn-sm" style="flex: 1; text-align: center;">View</a>
+                                <a href="{% url 'pet_edit' pet.pk %}" class="btn btn-primary btn-sm" style="flex: 1; text-align: center;"><i class="fa-solid fa-pen-to-square"></i> Edit</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fa-solid fa-paw"></i></div>
+                <h3 class="empty-state-title">You Haven't Posted Any Pets</h3>
+                <p class="empty-state-subtitle">If you are looking to find a new home for your pet, get started by creating a listing.</p>
+                <a href="{% url 'pet_create' %}" class="btn btn-primary">Create Pet Listing</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Inquiries Tab -->
+    <div id="inquiries-tab" class="tab-content">
+        {% if my_inquiries %}
+            <div style="display: grid; grid-template-columns: 1fr; gap: 1.5rem;">
+                {% for inquiry in my_inquiries %}
+                    <div class="inquiry-card" style="background-color: var(--color-bg-card);">
+                        <div class="inquiry-details" style="max-width: 80%;">
+                            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+                                <h3 style="font-size: 1.2rem; font-weight: 700;">Inquiry for {{ inquiry.pet.name }}</h3>
+                                <span class="badge {% if inquiry.status == 'Pending' %}badge-review{% elif inquiry.status == 'Accepted' %}badge-available{% else %}badge-adopted{% endif %}">
+                                    {{ inquiry.status }}
+                                </span>
+                            </div>
+                            <div style="font-size: 0.85rem; color: var(--color-text-muted); font-weight: 600; margin-bottom: 0.75rem;">
+                                Sent on {{ inquiry.created_at|date:"F d, Y @ H:i" }} | Owner: {{ inquiry.pet.owner.first_name }} {{ inquiry.pet.owner.last_name }}
+                            </div>
+                            <p style="font-size: 0.95rem; font-style: italic; background-color: var(--color-bg-main); padding: 0.75rem 1rem; border-radius: var(--radius-sm); border-left: 3px solid var(--color-primary);">
+                                "{{ inquiry.message }}"
+                            </p>
+                        </div>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem; justify-content: center; align-items: flex-end;">
+                            <a href="{% url 'pet_detail' inquiry.pet.pk %}" class="btn btn-primary btn-sm">
+                                View Pet Listing
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fa-solid fa-envelope-open-text"></i></div>
+                <h3 class="empty-state-title">No Inquiries Submitted</h3>
+                <p class="empty-state-subtitle">Browse available pets and submit an inquiry to contact an owner.</p>
+                <a href="{% url 'browse' %}" class="btn btn-primary">Browse Pets</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Edit Profile Tab -->
+    <div id="edit-profile-tab" class="tab-content">
+        <div class="form-wrapper" style="margin: 0 auto; max-width: 700px;">
+            <h2 style="font-size: 1.75rem; text-align: center; margin-bottom: 1.5rem; color: var(--color-secondary);">Update Account Info</h2>
+            
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <h3 style="font-size: 1.10rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.25rem; margin-bottom: 1rem;">Personal Info</h3>
+                <div class="form-grid-layout" style="margin-bottom: 1.5rem;">
+                    <div class="form-group-field">
+                        <label class="form-label-field">First Name</label>
+                        {{ user_form.first_name }}
+                        {% if user_form.first_name.errors %}<div class="form-error">{{ user_form.first_name.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group-field">
+                        <label class="form-label-field">Last Name</label>
+                        {{ user_form.last_name }}
+                        {% if user_form.last_name.errors %}<div class="form-error">{{ user_form.last_name.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group-field form-grid-full">
+                        <label class="form-label-field">Email Address</label>
+                        {{ user_form.email }}
+                        {% if user_form.email.errors %}<div class="form-error">{{ user_form.email.errors }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <h3 style="font-size: 1.10rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.25rem; margin-bottom: 1rem;">Contact Info</h3>
+                <div class="form-grid-layout">
+                    <div class="form-group-field">
+                        <label class="form-label-field">City</label>
+                        {{ profile_form.city }}
+                        {% if profile_form.city.errors %}<div class="form-error">{{ profile_form.city.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group-field">
+                        <label class="form-label-field">Phone Number</label>
+                        {{ profile_form.phone }}
+                        {% if profile_form.phone.errors %}<div class="form-error">{{ profile_form.phone.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group-field form-grid-full">
+                        <label class="form-label-field">Avatar / Photo</label>
+                        {{ profile_form.avatar }}
+                        {% if profile_form.avatar.errors %}<div class="form-error">{{ profile_form.avatar.errors }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem; border-top: 1px solid var(--color-border); padding-top: 1.5rem;">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function switchTab(evt, tabId) {
+        // Get all elements with class="tab-content" and hide them
+        const tabcontents = document.querySelectorAll('.tab-content');
+        tabcontents.forEach(content => content.classList.remove('active'));
+
+        // Get all elements with class="tab-btn" and remove the class "active"
+        const tabbtns = document.querySelectorAll('.tab-btn');
+        tabbtns.forEach(btn => btn.classList.remove('active'));
+
+        // Show the current tab, and add an "active" class to the button that opened the tab
+        document.getElementById(tabId).classList.add('active');
+        evt.currentTarget.classList.add('active');
+    }
+</script>
+{% endblock %}

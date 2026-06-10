@@ -1,0 +1,266 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - PetAdopt{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-wrapper" style="max-width: 900px;">
+        <h1 class="form-title">{{ title }}</h1>
+        
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="form-grid-layout">
+                <!-- Section 1: Basic Information -->
+                <div class="form-section-divider">1. Basic Information</div>
+                
+                <div class="form-group-field">
+                    <label for="id_name" class="form-label-field">Pet Name *</label>
+                    {{ form.name }}
+                    {% if form.name.errors %}<div class="form-error">{{ form.name.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group-field">
+                    <label for="id_pet_type" class="form-label-field">Pet Type *</label>
+                    {{ form.pet_type }}
+                    {% if form.pet_type.errors %}<div class="form-error">{{ form.pet_type.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group-field">
+                    <label for="id_breed" class="form-label-field">Breed *</label>
+                    {{ form.breed }}
+                    {% if form.breed.errors %}<div class="form-error">{{ form.breed.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group-field">
+                    <label for="id_gender" class="form-label-field">Gender *</label>
+                    {{ form.gender }}
+                    {% if form.gender.errors %}<div class="form-error">{{ form.gender.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group-field">
+                    <label for="id_age_display" class="form-label-field">Age Display *</label>
+                    {{ form.age_display }}
+                    <span class="form-help-text">e.g. 2 years, 3 months, 6 weeks</span>
+                    {% if form.age_display.errors %}<div class="form-error">{{ form.age_display.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group-field">
+                    <label for="id_weight_kg" class="form-label-field">Weight (kg) *</label>
+                    {{ form.weight_kg }}
+                    {% if form.weight_kg.errors %}<div class="form-error">{{ form.weight_kg.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group-field">
+                    <label for="id_location" class="form-label-field">Location (City, State) *</label>
+                    {{ form.location }}
+                    {% if form.location.errors %}<div class="form-error">{{ form.location.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group-field">
+                    <label for="id_status" class="form-label-field">Adoption Status *</label>
+                    {{ form.status }}
+                    {% if form.status.errors %}<div class="form-error">{{ form.status.errors }}</div>{% endif %}
+                </div>
+
+                <!-- Section 2: Health Details -->
+                <div class="form-section-divider">2. Health & Medical</div>
+
+                <div class="form-group-field">
+                    <label for="id_vaccination_status" class="form-label-field">Vaccination Status *</label>
+                    {{ form.vaccination_status }}
+                    {% if form.vaccination_status.errors %}<div class="form-error">{{ form.vaccination_status.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group-field">
+                    <label for="id_sterilization_status" class="form-label-field">Sterilization Status *</label>
+                    {{ form.sterilization_status }}
+                    {% if form.sterilization_status.errors %}<div class="form-error">{{ form.sterilization_status.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group-field form-grid-full">
+                    <label for="id_medical_conditions" class="form-label-field">Medical Conditions (If any)</label>
+                    {{ form.medical_conditions }}
+                    {% if form.medical_conditions.errors %}<div class="form-error">{{ form.medical_conditions.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group-field form-grid-full">
+                    <label for="id_health_summary" class="form-label-field">Health Summary</label>
+                    {{ form.health_summary }}
+                    {% if form.health_summary.errors %}<div class="form-error">{{ form.health_summary.errors }}</div>{% endif %}
+                </div>
+
+                <!-- Section 3: Lifestyle & Diet -->
+                <div class="form-section-divider">3. Lifestyle, Diet & Behaviors</div>
+
+                <div class="form-group-field">
+                    <label for="id_temperament" class="form-label-field">Temperament *</label>
+                    {{ form.temperament }}
+                    <span class="form-help-text">e.g. Playful, friendly, calm</span>
+                    {% if form.temperament.errors %}<div class="form-error">{{ form.temperament.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group-field">
+                    <label for="id_energy_level" class="form-label-field">Energy Level *</label>
+                    {{ form.energy_level }}
+                    {% if form.energy_level.errors %}<div class="form-error">{{ form.energy_level.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group-field">
+                    <label for="id_training_status" class="form-label-field">Training Status *</label>
+                    {{ form.training_status }}
+                    {% if form.training_status.errors %}<div class="form-error">{{ form.training_status.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group-field" style="display: flex; flex-direction: column; gap: 0.5rem; justify-content: center;">
+                    <label class="checkbox-label">
+                        {{ form.good_with_children }}
+                        <span>Good with Children</span>
+                    </label>
+                    <label class="checkbox-label">
+                        {{ form.good_with_pets }}
+                        <span>Good with Other Pets</span>
+                    </label>
+                </div>
+
+                <div class="form-group-field form-grid-full">
+                    <label for="id_diet_info" class="form-label-field">Diet Information *</label>
+                    {{ form.diet_info }}
+                    {% if form.diet_info.errors %}<div class="form-error">{{ form.diet_info.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group-field form-grid-full">
+                    <label for="id_habits_behavior" class="form-label-field">Habits & Behavior Details *</label>
+                    {{ form.habits_behavior }}
+                    {% if form.habits_behavior.errors %}<div class="form-error">{{ form.habits_behavior.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group-field form-grid-full">
+                    <label for="id_adoption_reason" class="form-label-field">Reason for Adoption *</label>
+                    {{ form.adoption_reason }}
+                    {% if form.adoption_reason.errors %}<div class="form-error">{{ form.adoption_reason.errors }}</div>{% endif %}
+                </div>
+
+                <!-- Section 4: Detailed Descriptions -->
+                <div class="form-section-divider">4. Biography & Daily Routine</div>
+
+                <div class="form-group-field form-grid-full">
+                    <label for="id_personality" class="form-label-field">Personality *</label>
+                    {{ form.personality }}
+                    {% if form.personality.errors %}<div class="form-error">{{ form.personality.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group-field form-grid-full">
+                    <label for="id_daily_routine" class="form-label-field">Daily Routine *</label>
+                    {{ form.daily_routine }}
+                    {% if form.daily_routine.errors %}<div class="form-error">{{ form.daily_routine.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group-field form-grid-full">
+                    <label for="id_likes_dislikes" class="form-label-field">Likes & Dislikes *</label>
+                    {{ form.likes_dislikes }}
+                    {% if form.likes_dislikes.errors %}<div class="form-error">{{ form.likes_dislikes.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group-field form-grid-full">
+                    <label for="id_special_care" class="form-label-field">Special Care Requirements</label>
+                    {{ form.special_care }}
+                    {% if form.special_care.errors %}<div class="form-error">{{ form.special_care.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group-field form-grid-full">
+                    <label for="id_additional_info" class="form-label-field">Additional Information</label>
+                    {{ form.additional_info }}
+                    {% if form.additional_info.errors %}<div class="form-error">{{ form.additional_info.errors }}</div>{% endif %}
+                </div>
+
+                <!-- Section 5: Adopter Requirements -->
+                <div class="form-section-divider">5. Preferred Adopter Requirements</div>
+
+                <div class="form-group-field">
+                    <label for="id_experience_required" class="form-label-field">Required Pet Experience *</label>
+                    {{ form.experience_required }}
+                    {% if form.experience_required.errors %}<div class="form-error">{{ form.experience_required.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group-field" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; align-content: center;">
+                    <label class="checkbox-label">
+                        {{ form.first_time_allowed }}
+                        <span>First-time Owners Allowed</span>
+                    </label>
+                    <label class="checkbox-label">
+                        {{ form.children_allowed }}
+                        <span>Families with Children Allowed</span>
+                    </label>
+                    <label class="checkbox-label">
+                        {{ form.other_pets_allowed }}
+                        <span>Other Pets Allowed</span>
+                    </label>
+                    <label class="checkbox-label">
+                        {{ form.indoor_only }}
+                        <span>Indoor-only Home Required</span>
+                    </label>
+                    <label class="checkbox-label">
+                        {{ form.large_space_required }}
+                        <span>Large Living Space Required</span>
+                    </label>
+                    <label class="checkbox-label">
+                        {{ form.outdoor_access_required }}
+                        <span>Outdoor Access Required</span>
+                    </label>
+                </div>
+
+                <div class="form-group-field form-grid-full">
+                    <label for="id_additional_requirements" class="form-label-field">Additional Adopter Requirements</label>
+                    {{ form.additional_requirements }}
+                    {% if form.additional_requirements.errors %}<div class="form-error">{{ form.additional_requirements.errors }}</div>{% endif %}
+                </div>
+
+                <!-- Section 6: Images & Media -->
+                <div class="form-section-divider">6. Images & Media Gallery</div>
+
+                <div class="form-group-field form-grid-full">
+                    <label for="id_featured_image" class="form-label-field">Featured Cover Image *</label>
+                    {{ form.featured_image }}
+                    {% if form.featured_image.errors %}<div class="form-error">{{ form.featured_image.errors }}</div>{% endif %}
+                </div>
+
+                <!-- Secondary Images Formset -->
+                <div class="form-grid-full" style="background-color: var(--color-bg-main); padding: 1.5rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border); margin-top: 1rem;">
+                    <h3 style="font-size: 1.1rem; margin-bottom: 0.75rem; color: var(--color-secondary);">Add Gallery Photos (Optional)</h3>
+                    {{ image_formset.management_form }}
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        {% for img_form in image_formset %}
+                            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--color-border); padding-bottom: 0.75rem; flex-wrap: wrap; gap: 1rem;">
+                                {{ img_form.id }}
+                                <div>
+                                    <label class="form-label-field" style="display: inline-block; font-size: 0.85rem; margin-bottom: 0.25rem;">Gallery Photo {{ forloop.counter }}</label>
+                                    {{ img_form.image }}
+                                </div>
+                                {% if image_formset.can_delete %}
+                                    <div style="display: flex; align-items: center; gap: 0.25rem;">
+                                        {{ img_form.DELETE }}
+                                        <span style="font-size: 0.85rem; color: var(--color-danger); font-weight: bold;">Remove</span>
+                                    </div>
+                                {% endif %}
+                                {% if img_form.errors %}
+                                    <div class="form-error" style="width: 100%;">{{ img_form.errors }}</div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit action -->
+            <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 3rem; border-top: 1px solid var(--color-border); padding-top: 1.5rem;">
+                <a href="{% if form.instance.pk %}{% url 'pet_detail' form.instance.pk %}{% else %}{% url 'home' %}{% endif %}" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Save Listing
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

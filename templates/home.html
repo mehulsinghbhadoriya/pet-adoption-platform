@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}PetAdopt - Find Your Perfect Companion{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="hero-content">
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                <div class="hero-stats-badge">
+                    <i class="fa-solid fa-circle-check"></i> Safe Adoption
+                </div>
+                <div class="hero-stats-badge">
+                    <i class="fa-solid fa-heart"></i> 100% Free Listing
+                </div>
+            </div>
+            <h1 class="hero-title">Give a Loving Pet a Second Chance</h1>
+            <p class="hero-subtitle">Connect directly with pet owners in your local area. Find dogs, cats, rabbits, and other friendly animals looking for a loving home.</p>
+            
+            <div class="hero-cta">
+                <a href="{% url 'browse' %}" class="btn btn-primary">
+                    <i class="fa-solid fa-magnifying-glass"></i> Browse Available Pets
+                </a>
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'pet_create' %}" class="btn btn-secondary">
+                        <i class="fa-solid fa-paw"></i> List a Pet
+                    </a>
+                {% else %}
+                    <a href="{% url 'register' %}" class="btn btn-secondary">
+                        <i class="fa-solid fa-user-plus"></i> Join Platform
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="hero-image-wrapper" style="display: flex; align-items: center; justify-content: center; max-width: 450px; width: 100%;">
+            <!-- Decorative Box acting as a beautiful illustration placeholder/mockup -->
+            <div style="background: linear-gradient(135deg, var(--color-primary-light), var(--color-secondary-light)); border-radius: var(--radius-lg); padding: 2rem; border: 1px solid var(--color-border); box-shadow: var(--shadow-md); text-align: center; width: 100%;">
+                <i class="fa-solid fa-dog" style="font-size: 5rem; color: var(--color-primary); margin-bottom: 1rem;"></i>
+                <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem;">Adopt, Don't Shop</h3>
+                <p style="font-size: 0.9rem; color: var(--color-text-muted);">Join our community of over {{ active_users }} users rehoming & adopting pets safely.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Grid -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">{{ pets_available }}</div>
+            <div class="stat-label">Pets Available</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ successful_adoptions }}</div>
+            <div class="stat-label">Successful Adoptions</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ active_users }}</div>
+            <div class="stat-label">Active Users</div>
+        </div>
+    </div>
+
+    <!-- Category Grid -->
+    <div class="category-section">
+        <div class="section-header">
+            <h2 class="section-title">Browse by Category</h2>
+            <a href="{% url 'browse' %}" style="color: var(--color-primary); font-weight: bold;">View All <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        
+        <div class="category-grid">
+            <a href="{% url 'browse' %}?pet_type=Dog" class="category-card">
+                <div class="category-icon-wrapper"><i class="fa-solid fa-dog"></i></div>
+                <div class="category-name">Dogs</div>
+            </a>
+            
+            <a href="{% url 'browse' %}?pet_type=Cat" class="category-card">
+                <div class="category-icon-wrapper"><i class="fa-solid fa-cat"></i></div>
+                <div class="category-name">Cats</div>
+            </a>
+            
+            <a href="{% url 'browse' %}?pet_type=Bird" class="category-card">
+                <div class="category-icon-wrapper"><i class="fa-solid fa-dove"></i></div>
+                <div class="category-name">Birds</div>
+            </a>
+            
+            <a href="{% url 'browse' %}?pet_type=Rabbit" class="category-card">
+                <div class="category-icon-wrapper"><i class="fa-solid fa-carrot"></i></div>
+                <div class="category-name">Rabbits</div>
+            </a>
+            
+            <a href="{% url 'browse' %}?pet_type=Others" class="category-card">
+                <div class="category-icon-wrapper"><i class="fa-solid fa-paw"></i></div>
+                <div class="category-name">Others</div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Featured Pets Section -->
+    <div class="featured-section" style="margin-bottom: 4rem;">
+        <div class="section-header">
+            <h2 class="section-title">Recently Listed Pets</h2>
+            <a href="{% url 'browse' %}" style="color: var(--color-primary); font-weight: bold;">Browse All Pets <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        
+        {% if featured_pets %}
+            <div class="pets-grid">
+                {% for pet in featured_pets %}
+                    <div class="pet-card">
+                        <!-- Pet Image -->
+                        <div class="pet-card-media">
+                            {% if pet.featured_image %}
+                                <img src="{{ pet.featured_image.url }}" alt="{{ pet.name }}" class="pet-card-image">
+                            {% endif %}
+                            
+                            <!-- Badges -->
+                            <div class="pet-card-badges">
+                                <span class="badge badge-{{ pet.pet_type|lower }}">{{ pet.pet_type }}</span>
+                            </div>
+                            
+                            <div class="pet-card-badge-right">
+                                <span class="badge {% if pet.status == 'Available' %}badge-available{% elif pet.status == 'Under Review' %}badge-review{% else %}badge-adopted{% endif %}">
+                                    {{ pet.status }}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <!-- Pet Content Info -->
+                        <div class="pet-card-content">
+                            <div class="pet-card-header">
+                                <h3 class="pet-card-title">{{ pet.name }}</h3>
+                                <span class="pet-card-gender">
+                                    {% if pet.gender == 'Male' %}<i class="fa-solid fa-mars text-info"></i>{% elif pet.gender == 'Female' %}<i class="fa-solid fa-venus text-danger"></i>{% else %}<i class="fa-solid fa-genderless"></i>{% endif %}
+                                    {{ pet.gender }}
+                                </span>
+                            </div>
+                            
+                            <div class="pet-card-breed">{{ pet.breed }}</div>
+                            
+                            <!-- Key Stats -->
+                            <div style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.25rem;">
+                                <span><i class="fa-solid fa-shield-cat"></i> {{ pet.vaccination_status }}</span>
+                                <span><i class="fa-solid fa-dna"></i> {{ pet.sterilization_status }}</span>
+                            </div>
+
+                            <div class="pet-card-details-row">
+                                <div class="pet-card-detail-item">
+                                    <i class="fa-solid fa-calendar"></i> {{ pet.age_display }}
+                                </div>
+                                <div class="pet-card-detail-item">
+                                    <i class="fa-solid fa-location-dot"></i> {{ pet.location }}
+                                </div>
+                            </div>
+                            
+                            <a href="{% url 'pet_detail' pet.pk %}" class="btn btn-primary" style="margin-top: 1.5rem; width: 100%;">
+                                View Profile
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fa-solid fa-dog"></i></div>
+                <h3 class="empty-state-title">No Pets Listed Yet</h3>
+                <p class="empty-state-subtitle">Be the first to list a pet and help them find a loving family!</p>
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'pet_create' %}" class="btn btn-primary">List a Pet Now</a>
+                {% else %}
+                    <a href="{% url 'register' %}" class="btn btn-primary">Sign Up to Post</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

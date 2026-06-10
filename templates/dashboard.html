@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Owner Dashboard - PetAdopt{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="font-size: 2.2rem; margin-bottom: 2rem;"><i class="fa-solid fa-gauge-high" style="color: var(--color-primary);"></i> Owner Inquiry Dashboard</h1>
+    
+    {% if my_pets %}
+        <div class="dashboard-grid">
+            {% for pet in my_pets %}
+                <div class="dashboard-pet-group">
+                    <!-- Pet Header Info -->
+                    <div class="dashboard-pet-header">
+                        <div class="dashboard-pet-info">
+                            {% if pet.featured_image %}
+                                <img src="{{ pet.featured_image.url }}" alt="{{ pet.name }}" class="dashboard-pet-thumb">
+                            {% endif %}
+                            <div>
+                                <h2 class="dashboard-pet-title">
+                                    <a href="{% url 'pet_detail' pet.pk %}" style="color: var(--color-secondary);">{{ pet.name }}</a>
+                                </h2>
+                                <p style="font-size: 0.85rem; color: var(--color-text-muted); font-weight: 500;">
+                                    {{ pet.breed }} &bull; {{ pet.location }}
+                                </p>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="badge {% if pet.status == 'Available' %}badge-available{% elif pet.status == 'Under Review' %}badge-review{% else %}badge-adopted{% endif %}" style="font-size: 0.85rem;">
+                                {{ pet.status }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Inquiries list for this pet -->
+                    <div class="inquiry-list">
+                        {% if pet.inquiries.all %}
+                            {% for inquiry in pet.inquiries.all %}
+                                <div class="inquiry-card" {% if inquiry.status == 'Accepted' %}style="border-left: 5px solid var(--color-success);"{% elif inquiry.status == 'Rejected' %}style="border-left: 5px solid var(--color-danger);"{% endif %}>
+                                    <div class="inquiry-details">
+                                        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+                                            <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--color-text-dark);">
+                                                Inquiry from {{ inquiry.name }}
+                                            </h3>
+                                            <span class="badge {% if inquiry.status == 'Pending' %}badge-review{% elif inquiry.status == 'Accepted' %}badge-available{% else %}badge-adopted{% endif %}" style="font-size: 0.7rem; padding: 0.2rem 0.5rem;">
+                                                {{ inquiry.status }}
+                                            </span>
+                                        </div>
+                                        
+                                        <!-- Contact details -->
+                                        <div class="inquiry-adopter-info">
+                                            <span><i class="fa-solid fa-phone"></i> {{ inquiry.phone }}</span>
+                                            <span><i class="fa-solid fa-envelope"></i> {{ inquiry.email }}</span>
+                                            <span><i class="fa-solid fa-clock"></i> Received {{ inquiry.created_at|timesince }} ago</span>
+                                        </div>
+
+                                        <div class="inquiry-message">
+                                            <strong style="display: block; font-size: 0.8rem; color: var(--color-text-muted); text-transform: uppercase; margin-bottom: 0.25rem;">Adopter Message:</strong>
+                                            "{{ inquiry.message }}"
+                                        </div>
+                                    </div>
+
+                                    <!-- Decision Actions -->
+                                    <div class="inquiry-actions">
+                                        {% if inquiry.status == 'Pending' %}
+                                            <form action="{% url 'inquiry_status_update' inquiry.pk 'accept' %}" method="post" style="display: inline;">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-success btn-sm">
+                                                    <i class="fa-solid fa-check"></i> Accept
+                                                </button>
+                                            </form>
+                                            <form action="{% url 'inquiry_status_update' inquiry.pk 'reject' %}" method="post" style="display: inline;">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-danger btn-sm">
+                                                    <i class="fa-solid fa-xmark"></i> Reject
+                                                </button>
+                                            </form>
+                                        {% else %}
+                                            <!-- Toggle back to pending or reset -->
+                                            <span style="font-size: 0.85rem; color: var(--color-text-muted); font-weight: 600;">
+                                                Decision Saved
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div style="text-align: center; padding: 1.5rem; color: var(--color-text-muted); font-size: 0.95rem;">
+                                <i class="fa-solid fa-inbox" style="font-size: 1.8rem; margin-bottom: 0.5rem; display: block; color: #BDC3C7;"></i>
+                                No inquiries received for this pet yet.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon"><i class="fa-solid fa-gauge-high"></i></div>
+            <h3 class="empty-state-title">No Active Listings</h3>
+            <p class="empty-state-subtitle">You have not created any pet listings yet. Create a listing to start receiving adoption inquiries.</p>
+            <a href="{% url 'pet_create' %}" class="btn btn-primary">Create Pet Listing</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

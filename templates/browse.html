@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Browse Available Pets - PetAdopt{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Search and Sorting Bar -->
+    <div class="browse-header-row">
+        <form method="get" action="{% url 'browse' %}" style="display: flex; flex: 1; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; width: 100%;">
+            <!-- Search field -->
+            <div class="search-bar-wrapper">
+                <input type="text" name="q" placeholder="Search by pet name, breed, or location..." class="search-bar-input" value="{{ request.GET.q }}">
+                <button type="submit" class="search-btn">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </div>
+            
+            <!-- Sorting field -->
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <label for="sort_by" style="font-weight: 600; font-size: 0.9rem; color: var(--color-text-muted);">Sort By:</label>
+                <select name="sort_by" id="sort_by" class="form-select" style="width: auto; min-width: 180px;" onchange="this.form.submit()">
+                    <option value="newest" {% if request.GET.sort_by == 'newest' or not request.GET.sort_by %}selected{% endif %}>Newest First</option>
+                    <option value="oldest" {% if request.GET.sort_by == 'oldest' %}selected{% endif %}>Oldest First</option>
+                    <option value="weight" {% if request.GET.sort_by == 'weight' %}selected{% endif %}>Weight (Low to High)</option>
+                    <option value="recently_updated" {% if request.GET.sort_by == 'recently_updated' %}selected{% endif %}>Recently Updated</option>
+                </select>
+            </div>
+            
+            <!-- Carry existing filter params into submission if modified via sorting -->
+            {% if request.GET.pet_type %}<input type="hidden" name="pet_type" value="{{ request.GET.pet_type }}">{% endif %}
+            {% if request.GET.gender %}<input type="hidden" name="gender" value="{{ request.GET.gender }}">{% endif %}
+            {% if request.GET.location %}<input type="hidden" name="location" value="{{ request.GET.location }}">{% endif %}
+            {% if request.GET.vaccinated %}<input type="hidden" name="vaccinated" value="{{ request.GET.vaccinated }}">{% endif %}
+            {% if request.GET.good_with_children %}<input type="hidden" name="good_with_children" value="{{ request.GET.good_with_children }}">{% endif %}
+            {% if request.GET.good_with_pets %}<input type="hidden" name="good_with_pets" value="{{ request.GET.good_with_pets }}">{% endif %}
+        </form>
+    </div>
+
+    <!-- Browse Layout Grid -->
+    <div class="browse-container">
+        <!-- Sidebar Filter Form -->
+        <aside class="filter-sidebar">
+            <h3 class="filter-section-title">Filters</h3>
+            <form method="get" action="{% url 'browse' %}">
+                <!-- Preserve Search & Sorting -->
+                {% if request.GET.q %}<input type="hidden" name="q" value="{{ request.GET.q }}">{% endif %}
+                {% if request.GET.sort_by %}<input type="hidden" name="sort_by" value="{{ request.GET.sort_by }}">{% endif %}
+
+                <!-- Pet Type -->
+                <div class="filter-group">
+                    <label for="pet_type" class="filter-label">Pet Type</label>
+                    <select name="pet_type" id="pet_type" class="form-select">
+                        <option value="All">All Types</option>
+                        {% for type in pet_types %}
+                            <option value="{{ type }}" {% if request.GET.pet_type == type %}selected{% endif %}>{{ type }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Gender -->
+                <div class="filter-group">
+                    <label for="gender" class="filter-label">Gender</label>
+                    <select name="gender" id="gender" class="form-select">
+                        <option value="All">All Genders</option>
+                        {% for gen in genders %}
+                            <option value="{{ gen }}" {% if request.GET.gender == gen %}selected{% endif %}>{{ gen }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Location -->
+                <div class="filter-group">
+                    <label for="location" class="filter-label">Location (City)</label>
+                    <input type="text" name="location" id="location" placeholder="e.g. London" class="form-input" value="{{ request.GET.location }}">
+                </div>
+
+                <!-- Vaccination -->
+                <div class="filter-group" style="margin-top: 1rem;">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="vaccinated" class="checkbox-input" {% if request.GET.vaccinated == 'on' %}checked{% endif %}>
+                        <span>Fully Vaccinated Only</span>
+                    </label>
+                </div>
+
+                <!-- Good with children -->
+                <div class="filter-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="good_with_children" class="checkbox-input" {% if request.GET.good_with_children == 'on' %}checked{% endif %}>
+                        <span>Good with Children</span>
+                    </label>
+                </div>
+
+                <!-- Good with pets -->
+                <div class="filter-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="good_with_pets" class="checkbox-input" {% if request.GET.good_with_pets == 'on' %}checked{% endif %}>
+                        <span>Good with Other Pets</span>
+                    </label>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        Apply Filters
+                    </button>
+                    <a href="{% url 'browse' %}" class="btn btn-outline" style="width: 100%; text-align: center;">
+                        Clear All
+                    </a>
+                </div>
+            </form>
+        </aside>
+
+        <!-- Listings Section -->
+        <section class="browse-results">
+            {% if pets %}
+                <div class="pets-grid">
+                    {% for pet in pets %}
+                        <div class="pet-card">
+                            <div class="pet-card-media">
+                                {% if pet.featured_image %}
+                                    <img src="{{ pet.featured_image.url }}" alt="{{ pet.name }}" class="pet-card-image">
+                                {% endif %}
+                                <div class="pet-card-badges">
+                                    <span class="badge badge-{{ pet.pet_type|lower }}">{{ pet.pet_type }}</span>
+                                </div>
+                                <div class="pet-card-badge-right">
+                                    <span class="badge {% if pet.status == 'Available' %}badge-available{% elif pet.status == 'Under Review' %}badge-review{% else %}badge-adopted{% endif %}">
+                                        {{ pet.status }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="pet-card-content">
+                                <div class="pet-card-header">
+                                    <h3 class="pet-card-title">{{ pet.name }}</h3>
+                                    <span class="pet-card-gender">
+                                        {% if pet.gender == 'Male' %}<i class="fa-solid fa-mars text-info"></i>{% elif pet.gender == 'Female' %}<i class="fa-solid fa-venus text-danger"></i>{% else %}<i class="fa-solid fa-genderless"></i>{% endif %}
+                                        {{ pet.gender }}
+                                    </span>
+                                </div>
+                                <div class="pet-card-breed">{{ pet.breed }}</div>
+                                
+                                <div style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.25rem;">
+                                    <span><i class="fa-solid fa-shield-cat"></i> {{ pet.vaccination_status }}</span>
+                                    <span><i class="fa-solid fa-dna"></i> {{ pet.sterilization_status }}</span>
+                                </div>
+
+                                <div class="pet-card-details-row">
+                                    <div class="pet-card-detail-item">
+                                        <i class="fa-solid fa-calendar"></i> {{ pet.age_display }}
+                                    </div>
+                                    <div class="pet-card-detail-item">
+                                        <i class="fa-solid fa-location-dot"></i> {{ pet.location }}
+                                    </div>
+                                </div>
+                                <a href="{% url 'pet_detail' pet.pk %}" class="btn btn-primary" style="margin-top: 1.5rem; width: 100%;">
+                                    View Profile
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination controls -->
+                {% if is_paginated %}
+                    <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 3rem;">
+                        {% if page_obj.has_previous %}
+                            <a href="?page=1{% if query_string %}&{{ query_string }}{% endif %}" class="btn btn-outline btn-sm">&laquo; First</a>
+                            <a href="?page={{ page_obj.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}" class="btn btn-outline btn-sm">Previous</a>
+                        {% endif %}
+
+                        <span class="btn btn-outline btn-sm" style="cursor: default; background-color: var(--color-primary-light); border-color: var(--color-primary); color: var(--color-primary);">
+                            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                        </span>
+
+                        {% if page_obj.has_next %}
+                            <a href="?page={{ page_obj.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}" class="btn btn-outline btn-sm">Next</a>
+                            <a href="?page={{ page_obj.paginator.num_pages }}{% if query_string %}&{{ query_string }}{% endif %}" class="btn btn-outline btn-sm">Last &raquo;</a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon"><i class="fa-solid fa-face-frown"></i></div>
+                    <h3 class="empty-state-title">No Pets Match Your Search</h3>
+                    <p class="empty-state-subtitle">Try adjusting your filters, expanding your location radius, or entering a different search phrase.</p>
+                    <a href="{% url 'browse' %}" class="btn btn-primary">Clear Filters & View All</a>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

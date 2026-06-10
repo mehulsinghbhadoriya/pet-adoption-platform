@@ -1,0 +1,317 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ pet.name }} ({{ pet.breed }}) for Adoption - PetAdopt{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="detail-grid">
+        <!-- Main Content Area -->
+        <div class="detail-main">
+            <!-- Media Gallery -->
+            <div class="detail-gallery">
+                {% if pet.featured_image %}
+                    <img id="main-gallery-view" src="{{ pet.featured_image.url }}" alt="{{ pet.name }}" class="detail-gallery-main">
+                {% endif %}
+                
+                {% if gallery_images %}
+                    <div class="detail-gallery-thumbs">
+                        <img src="{{ pet.featured_image.url }}" alt="{{ pet.name }}" class="detail-gallery-thumb active" onclick="swapGallery(this)">
+                        {% for img in gallery_images %}
+                            <img src="{{ img.image.url }}" alt="Gallery Image" class="detail-gallery-thumb" onclick="swapGallery(this)">
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Pet Basic Info Header -->
+            <div class="detail-card">
+                <div class="detail-header-section">
+                    <div>
+                        <h1 class="detail-pet-name">{{ pet.name }}</h1>
+                        <p class="detail-pet-breed">{{ pet.breed }}</p>
+                        <div class="detail-location">
+                            <i class="fa-solid fa-location-dot"></i> {{ pet.location }}
+                        </div>
+                    </div>
+                    <div>
+                        <span class="badge {% if pet.status == 'Available' %}badge-available{% elif pet.status == 'Under Review' %}badge-review{% else %}badge-adopted{% endif %}" style="font-size: 1rem; padding: 0.5rem 1.25rem;">
+                            {{ pet.status }}
+                        </span>
+                        <div class="detail-badges-row">
+                            <span class="badge badge-{{ pet.pet_type|lower }}">{{ pet.pet_type }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick info bar -->
+                <div class="info-strip">
+                    <div class="info-strip-item">
+                        <div class="info-strip-value">{{ pet.gender }}</div>
+                        <div class="info-strip-label">Gender</div>
+                    </div>
+                    <div class="info-strip-item">
+                        <div class="info-strip-value">{{ pet.age_display }}</div>
+                        <div class="info-strip-label">Age</div>
+                    </div>
+                    <div class="info-strip-item">
+                        <div class="info-strip-value">{{ pet.weight_kg }} kg</div>
+                        <div class="info-strip-label">Weight</div>
+                    </div>
+                    <div class="info-strip-item">
+                        <div class="info-strip-value">{{ pet.energy_level }}</div>
+                        <div class="info-strip-label">Energy</div>
+                    </div>
+                </div>
+
+                <!-- Personality Description -->
+                <h3 class="detail-section-title">Personality & Biography</h3>
+                <p style="white-space: pre-line; margin-bottom: 2rem; color: var(--color-text-dark);">{{ pet.personality }}</p>
+                
+                <h3 class="detail-section-title">Why Rehoming?</h3>
+                <p style="white-space: pre-line; margin-bottom: 1.5rem; color: var(--color-text-dark);">{{ pet.adoption_reason }}</p>
+            </div>
+
+            <!-- Health Information -->
+            <div class="detail-card">
+                <h3 class="detail-section-title"><i class="fa-solid fa-notes-medical" style="color: var(--color-primary);"></i> Health & Medical Information</h3>
+                
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <strong style="display: block; font-size: 0.85rem; color: var(--color-text-muted);">Vaccination Status</strong>
+                        <span style="font-weight: 700; color: var(--color-secondary);"><i class="fa-solid fa-shield-virus"></i> {{ pet.vaccination_status }}</span>
+                    </div>
+                    <div>
+                        <strong style="display: block; font-size: 0.85rem; color: var(--color-text-muted);">Sterilization Status</strong>
+                        <span style="font-weight: 700; color: var(--color-secondary);"><i class="fa-solid fa-dna"></i> {{ pet.sterilization_status }}</span>
+                    </div>
+                </div>
+
+                {% if pet.medical_conditions %}
+                    <div style="margin-bottom: 1rem;">
+                        <strong style="display: block; font-size: 0.9rem;">Medical Conditions:</strong>
+                        <p style="color: var(--color-text-dark); background-color: var(--color-bg-main); padding: 0.75rem; border-radius: var(--radius-sm); font-size: 0.9rem; border-left: 3px solid var(--color-danger);">
+                            {{ pet.medical_conditions }}
+                        </p>
+                    </div>
+                {% endif %}
+
+                {% if pet.health_summary %}
+                    <div>
+                        <strong style="display: block; font-size: 0.9rem; margin-bottom: 0.25rem;">Health Summary:</strong>
+                        <p style="color: var(--color-text-dark); font-size: 0.95rem;">{{ pet.health_summary }}</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Lifestyle and Diet -->
+            <div class="detail-card">
+                <h3 class="detail-section-title"><i class="fa-solid fa-heart" style="color: var(--color-primary);"></i> Lifestyle & Behaviors</h3>
+                
+                <div class="detail-grid-info">
+                    <div>
+                        <h4 style="font-size: 1.1rem; margin-bottom: 0.75rem; color: var(--color-secondary);">Diet & Meals</h4>
+                        <p style="white-space: pre-line; font-size: 0.95rem;">{{ pet.diet_info }}</p>
+                    </div>
+                    <div>
+                        <h4 style="font-size: 1.1rem; margin-bottom: 0.75rem; color: var(--color-secondary);">Daily Schedule & Habits</h4>
+                        <p style="white-space: pre-line; font-size: 0.95rem;">{{ pet.habits_behavior }}</p>
+                    </div>
+                </div>
+
+                <div class="detail-grid-info" style="border-top: 1px solid var(--color-border); padding-top: 1.5rem; margin-bottom: 0;">
+                    <div>
+                        <h4 style="font-size: 1.1rem; margin-bottom: 0.75rem; color: var(--color-secondary);">Daily Routine</h4>
+                        <p style="white-space: pre-line; font-size: 0.95rem;">{{ pet.daily_routine }}</p>
+                    </div>
+                    <div>
+                        <h4 style="font-size: 1.1rem; margin-bottom: 0.75rem; color: var(--color-secondary);">Likes & Dislikes</h4>
+                        <p style="white-space: pre-line; font-size: 0.95rem;">{{ pet.likes_dislikes }}</p>
+                    </div>
+                </div>
+
+                {% if pet.special_care %}
+                    <div style="margin-top: 1.5rem; border-top: 1px solid var(--color-border); padding-top: 1.5rem;">
+                        <h4 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--color-danger);"><i class="fa-solid fa-circle-exclamation"></i> Special Care Requirements</h4>
+                        <p style="color: var(--color-text-dark); background-color: #FDEDEC; padding: 1rem; border-radius: var(--radius-sm); font-size: 0.95rem;">
+                            {{ pet.special_care }}
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Adopter Requirements -->
+            <div class="detail-card">
+                <h3 class="detail-section-title"><i class="fa-solid fa-clipboard-list" style="color: var(--color-primary);"></i> Preferred Adopter Profile</h3>
+                
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <strong style="display: block; font-size: 0.85rem; color: var(--color-text-muted);">Required Experience</strong>
+                        <span style="font-weight: 700; color: var(--color-secondary);"><i class="fa-solid fa-graduation-cap"></i> {{ pet.experience_required }}</span>
+                    </div>
+                    <div class="checklist-group">
+                        <div class="checklist-item">
+                            <span class="checklist-icon {% if pet.first_time_allowed %}checklist-icon-yes{% else %}checklist-icon-no{% endif %}">
+                                <i class="fa-solid {% if pet.first_time_allowed %}fa-check{% else %}fa-xmark{% endif %}"></i>
+                            </span>
+                            <span>First-time owners allowed</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-grid-info" style="border-top: 1px solid var(--color-border); padding-top: 1.5rem;">
+                    <div class="checklist-group">
+                        <div class="checklist-item">
+                            <span class="checklist-icon {% if pet.children_allowed %}checklist-icon-yes{% else %}checklist-icon-no{% endif %}">
+                                <i class="fa-solid {% if pet.children_allowed %}fa-check{% else %}fa-xmark{% endif %}"></i>
+                            </span>
+                            <span>Family with children allowed</span>
+                        </div>
+                        <div class="checklist-item">
+                            <span class="checklist-icon {% if pet.other_pets_allowed %}checklist-icon-yes{% else %}checklist-icon-no{% endif %}">
+                                <i class="fa-solid {% if pet.other_pets_allowed %}fa-check{% else %}fa-xmark{% endif %}"></i>
+                            </span>
+                            <span>Other pets allowed</span>
+                        </div>
+                        <div class="checklist-item">
+                            <span class="checklist-icon {% if pet.indoor_only %}checklist-icon-yes{% else %}checklist-icon-no{% endif %}">
+                                <i class="fa-solid {% if pet.indoor_only %}fa-check{% else %}fa-xmark{% endif %}"></i>
+                            </span>
+                            <span>Indoor-only home required</span>
+                        </div>
+                    </div>
+
+                    <div class="checklist-group">
+                        <div class="checklist-item">
+                            <span class="checklist-icon {% if pet.large_space_required %}checklist-icon-yes{% else %}checklist-icon-no{% endif %}">
+                                <i class="fa-solid {% if pet.large_space_required %}fa-check{% else %}fa-xmark{% endif %}"></i>
+                            </span>
+                            <span>Large living space required</span>
+                        </div>
+                        <div class="checklist-item">
+                            <span class="checklist-icon {% if pet.outdoor_access_required %}checklist-icon-yes{% else %}checklist-icon-no{% endif %}">
+                                <i class="fa-solid {% if pet.outdoor_access_required %}fa-check{% else %}fa-xmark{% endif %}"></i>
+                            </span>
+                            <span>Access to outdoor area required</span>
+                        </div>
+                    </div>
+                </div>
+
+                {% if pet.additional_requirements %}
+                    <div style="margin-top: 1.5rem; border-top: 1px solid var(--color-border); padding-top: 1.5rem;">
+                        <strong style="display: block; font-size: 0.95rem; margin-bottom: 0.5rem;">Additional Criteria:</strong>
+                        <p style="font-size: 0.95rem; white-space: pre-line; color: var(--color-text-dark);">{{ pet.additional_requirements }}</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sidebar Owner Details / Contact Panel -->
+        <div class="detail-sidebar">
+            <div class="sidebar-card">
+                <h3 class="sidebar-title">Listed By</h3>
+                <div class="owner-profile-summary">
+                    {% if pet.owner.profile.avatar %}
+                        <img src="{{ pet.owner.profile.avatar.url }}" alt="{{ pet.owner.username }}" class="owner-avatar">
+                    {% else %}
+                        <div class="owner-avatar" style="background-color: var(--color-secondary-light); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.5rem; color: var(--color-secondary);">
+                            {{ pet.owner.username|slice:":1"|upper }}
+                        </div>
+                    {% endif %}
+                    
+                    <div>
+                        <div class="owner-name">
+                            {{ pet.owner.first_name }} {{ pet.owner.last_name }}
+                            {% if pet.owner.profile.is_verified %}
+                                <span class="badge badge-verified" title="Verified email or phone badge">
+                                    <i class="fa-solid fa-circle-check"></i> Verified
+                                </span>
+                            {% endif %}
+                        </div>
+                        <div class="owner-location">Member since {{ pet.owner.date_joined|date:"M Y" }}</div>
+                    </div>
+                </div>
+
+                {% if request.user == pet.owner %}
+                    <!-- Owner Actions -->
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <a href="{% url 'pet_edit' pet.pk %}" class="btn btn-primary" style="width: 100%;">
+                            <i class="fa-solid fa-pen-to-square"></i> Edit Listing
+                        </a>
+                        <a href="{% url 'owner_dashboard' %}" class="btn btn-secondary" style="width: 100%;">
+                            <i class="fa-solid fa-clipboard-list"></i> Manage Inquiries
+                        </a>
+                    </div>
+                {% else %}
+                    <!-- Contact / Inquiry Form -->
+                    {% if pet.status == 'Adopted' %}
+                        <div style="background-color: var(--color-secondary-light); padding: 1.5rem; border-radius: var(--radius-sm); text-align: center;">
+                            <i class="fa-solid fa-heart" style="font-size: 2.5rem; color: var(--color-text-muted); margin-bottom: 0.5rem;"></i>
+                            <h4 style="font-weight: 700; color: var(--color-secondary);">Adopted</h4>
+                            <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-top: 0.25rem;">This pet has happily found a new home. Inquiries are closed.</p>
+                        </div>
+                    {% else %}
+                        <h3 class="sidebar-title" style="margin-top: 1rem;">Adopt {{ pet.name }}</h3>
+                        <form method="post" action="{% url 'pet_detail' pet.pk %}">
+                            {% csrf_token %}
+                            
+                            <div class="form-group-field">
+                                <label for="id_name" class="form-label-field">Your Name</label>
+                                <input type="text" name="name" id="id_name" class="form-control-field" required value="{% if request.user.is_authenticated %}{{ request.user.first_name }} {{ request.user.last_name }}{% endif %}">
+                            </div>
+                            
+                            <div class="form-group-field">
+                                <label for="id_email" class="form-label-field">Email Address</label>
+                                <input type="email" name="email" id="id_email" class="form-control-field" required value="{% if request.user.is_authenticated %}{{ request.user.email }}{% endif %}">
+                            </div>
+                            
+                            <div class="form-group-field">
+                                <label for="id_phone" class="form-label-field">Contact Number</label>
+                                <input type="text" name="phone" id="id_phone" class="form-control-field" required value="{% if request.user.is_authenticated %}{{ request.user.profile.phone }}{% endif %}">
+                            </div>
+                            
+                            <div class="form-group-field">
+                                <label for="id_message" class="form-label-field">Message</label>
+                                <textarea name="message" id="id_message" class="form-control-field" rows="4" required placeholder="Hi, I am interested in adopting {{ pet.name }}..."></textarea>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary" style="width: 100%; animation: pulse-glow 2s infinite;">
+                                <i class="fa-solid fa-envelope"></i> Send Adoption Inquiry
+                            </button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+            <!-- Report Listing Link -->
+            {% if request.user.is_authenticated and request.user != pet.owner %}
+                <div style="text-align: center; margin-top: 1rem;">
+                    <a href="{% url 'report_listing' pet.pk %}" style="font-size: 0.85rem; color: var(--color-danger); font-weight: 600;">
+                        <i class="fa-solid fa-flag"></i> Report this listing for spam or abuse
+                    </a>
+                </div>
+            {% elif not request.user.is_authenticated %}
+                <div style="text-align: center; margin-top: 1rem; color: var(--color-text-muted); font-size: 0.85rem;">
+                    <a href="{% url 'login' %}?next={% url 'pet_detail' pet.pk %}" style="color: var(--color-primary); font-weight: bold;">Login</a> to report this listing.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function swapGallery(el) {
+        // Change main view src to thumbnail src
+        const mainView = document.getElementById('main-gallery-view');
+        mainView.src = el.src;
+        mainView.alt = el.alt;
+        
+        // Update active class
+        const thumbs = document.querySelectorAll('.detail-gallery-thumb');
+        thumbs.forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+    }
+</script>
+{% endblock %}

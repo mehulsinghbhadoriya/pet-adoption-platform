@@ -1,0 +1,117 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Pet Adoption Platform MVP{% endblock %}</title>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navigation Header -->
+        <header class="navbar">
+            <a href="{% url 'home' %}" class="nav-brand">
+                <i class="fa-solid fa-paw"></i> Pet<span>Adopt</span>
+            </a>
+            
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a></li>
+                    <li><a href="{% url 'browse' %}" class="nav-link {% if request.resolver_match.url_name == 'browse' %}active{% endif %}">Browse Pets</a></li>
+                    {% if request.user.is_authenticated %}
+                        <li><a href="{% url 'owner_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'owner_dashboard' %}active{% endif %}">Dashboard</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+            
+            <div class="nav-actions">
+                {% if request.user.is_authenticated %}
+                    <div class="nav-user">
+                        <a href="{% url 'profile' %}" class="nav-user">
+                            {% if request.user.profile.avatar %}
+                                <img src="{{ request.user.profile.avatar.url }}" alt="{{ request.user.username }}" class="nav-avatar">
+                            {% else %}
+                                <div class="nav-avatar" style="background-color: var(--color-secondary-light); display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--color-secondary);">
+                                    {{ request.user.username|slice:":1"|upper }}
+                                </div>
+                            {% endif %}
+                            <span>{{ request.user.username }}</span>
+                        </a>
+                        <a href="{% url 'pet_create' %}" class="btn btn-primary btn-sm">
+                            <i class="fa-solid fa-plus"></i> List Pet
+                        </a>
+                        <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline btn-sm">Logout</button>
+                        </form>
+                    </div>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-outline btn-sm">Login</a>
+                    <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Register</a>
+                {% endif %}
+            </div>
+        </header>
+
+        <!-- Message Alerts Framework -->
+        {% if messages %}
+            <div class="messages-container">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        <span>{{ message }}</span>
+                        <button class="alert-close" onclick="this.parentElement.style.display='none';">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Main Dynamic Content -->
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- Premium Footer -->
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-grid">
+                    <div class="footer-column">
+                        <h3><i class="fa-solid fa-paw text-primary"></i> PetAdopt</h3>
+                        <p style="margin-top: 1rem; line-height: 1.6;">Connecting loving families with animals in need of a forever home. Safe, transparent, and structured pet adoption.</p>
+                    </div>
+                    <div class="footer-column">
+                        <h3>Quick Links</h3>
+                        <ul class="footer-links">
+                            <li><a href="{% url 'home' %}">Home</a></li>
+                            <li><a href="{% url 'browse' %}">Browse Pets</a></li>
+                            {% if request.user.is_authenticated %}
+                                <li><a href="{% url 'profile' %}">My Profile</a></li>
+                                <li><a href="{% url 'owner_dashboard' %}">Dashboard</a></li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h3>Safety & Trust</h3>
+                        <ul class="footer-links">
+                            <li><span><i class="fa-solid fa-shield-halved text-success"></i> Optional Verification Badges</span></li>
+                            <li><span><i class="fa-solid fa-flag text-danger"></i> Flag Suspicious Listings</span></li>
+                            <li><span><i class="fa-solid fa-heart text-primary"></i> Focus on Welfare & Safe Rehoming</span></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    &copy; {% now "Y" %} PetAdopt MVP. Crafted for visual excellence & complete functionality.
+                </div>
+            </div>
+        </footer>
+    </div>
+    
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
